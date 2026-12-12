@@ -1,6 +1,7 @@
 package logistica.algoritmos;
 
-import java.util.*;
+import java.util.Optional;
+import logistica.estructuras.*;
 import logistica.modelo.Arista;
 import logistica.modelo.Grafo;
 import logistica.modelo.Nodo;
@@ -9,110 +10,121 @@ import logistica.modelo.Nodo;
 public final class DFS {
     private DFS() {}
 
-    private enum Estado { EN_PROCESO, TERMINADO }
+    private static final int SIN_VISITAR = 0, EN_PROCESO = 1, TERMINADO = 2;
 
     /** Nodos a los que se puede llegar desde el origen, en orden de visita. */
-    public static Set<String> alcanzables(Grafo g, String origen) {
-        if (g.nodo(origen) == null) {
-            throw new IllegalArgumentException("No existe el nodo: " + origen);
-        }
-        Set<String> visitados = new LinkedHashSet<>();
-        visitar(g, origen, visitados);
-        return visitados;
-    }
-
-    private static void visitar(Grafo g, String actual, Set<String> visitados) {
-        visitados.add(actual);
-        for (Arista a : g.vecinos(actual)) {
-            if (!visitados.contains(a.destino())) {
-                visitar(g, a.destino(), visitados);
+    public static Lista<String> alcanzables(Grafo g, String origen) {
+        Indice indice = new Indice(g);
+        boolean[] visitado = new boolean[indice.tamano()];
+        Lista<String> orden = new Lista<>();
+        Pila<Integer> pila = new Pila<>();
+        pila.apilar(indice.de(origen));
+        while (!pila.estaVacia()) {
+            int actual = pila.desapilar();
+            if (visitado[actual]) continue;
+            visitado[actual] = true;
+            orden.agregar(indice.id(actual));
+            for (Arista a : g.vecinos(indice.id(actual))) {
+                int v = indice.de(a.destino());
+                if (!visitado[v]) pila.apilar(v);
             }
         }
+        return orden;
     }
 
-    public static Set<String> inalcanzables(Grafo g, String origen) {
-        Set<String> alcanzados = alcanzables(g, origen);
-        Set<String> resto = new LinkedHashSet<>();
-        for (Nodo n : g.nodos()) {
-            if (!alcanzados.contains(n.id())) resto.add(n.id());
-        }
-        return resto;
+    public static Lista<String> inalcanzables(Grafo g, String origen) {
+        Indice indice = new Indice(g);
+        boolean[] alcanzado = new boolean[indice.tamano()];
+        for (String id : alcanzables(g, origen)) alcanzado[indice.de(id)] = true;
+        return sinMarca(g, indice, alcanzado);
     }
 
     /** Nodos sin ninguna arista activa, ni de entrada ni de salida. */
-    public static Set<String> aislados(Grafo g) {
-        Set<String> resto = new LinkedHashSet<>();
-        for (Nodo n : g.nodos()) resto.add(n.id());
+    public static Lista<String> aislados(Grafo g) {
+        Indice indice = new Indice(g);
+        boolean[] conArista = new boolean[indice.tamano()];
         for (Arista a : g.aristas()) {
-            resto.remove(a.origen());
-            resto.remove(a.destino());
+            conArista[indice.de(a.origen())] = true;
+            conArista[indice.de(a.destino())] = true;
+        }
+        return sinMarca(g, indice, conArista);
+    }
+
+    private static Lista<String> sinMarca(Grafo g, Indice indice, boolean[] marca) {
+        Lista<String> resto = new Lista<>();
+        for (Nodo n : g.nodos()) {
+            if (!marca[indice.de(n.id())]) resto.agregar(n.id());
         }
         return resto;
     }
 
     /** Componentes conexas ignorando la direccion de las aristas. */
-    public static List<Set<String>> componentes(Grafo g) {
-        Map<String, List<String>> noDirigido = new HashMap<>();
-        for (Nodo n : g.nodos()) noDirigido.put(n.id(), new ArrayList<>());
+    public static Lista<Lista<String>> componentes(Grafo g) {
+        Indice indice = new Indice(g);
+        Lista<Lista<Integer>> noDirigido = new Lista<>();
+        for (int i = 0; i < indice.tamano(); i++) noDirigido.agregar(new Lista<>());
         for (Arista a : g.aristas()) {
-            noDirigido.get(a.origen()).add(a.destino());
-            noDirigido.get(a.destino()).add(a.origen());
+            int o = indice.de(a.origen());
+            int d = indice.de(a.destino());
+            noDirigido.obtener(o).agregar(d);
+            noDirigido.obtener(d).agregar(o);
         }
-        List<Set<String>> componentes = new ArrayList<>();
-        Set<String> visitados = new HashSet<>();
-        for (Nodo n : g.nodos()) {
-            if (!visitados.contains(n.id())) {
-                Set<String> componente = new LinkedHashSet<>();
-                agrupar(noDirigido, n.id(), visitados, componente);
-                componentes.add(componente);
+        Lista<Lista<String>> componentes = new Lista<>();
+        boolean[] visitado = new boolean[indice.tamano()];
+        for (int inicio = 0; inicio < indice.tamano(); inicio++) {
+            if (visitado[inicio]) continue;
+            Lista<String> componente = new Lista<>();
+            Pila<Integer> pila = new Pila<>();
+            pila.apilar(inicio);
+            while (!pila.estaVacia()) {
+                int actual = pila.desapilar();
+                if (visitado[actual]) continue;
+                visitado[actual] = true;
+                componente.agregar(indice.id(actual));
+                for (int v : noDirigido.obtener(actual)) {
+                    if (!visitado[v]) pila.apilar(v);
+                }
             }
+            componentes.agregar(componente);
         }
         return componentes;
     }
 
-    private static void agrupar(Map<String, List<String>> ady, String actual,
-            Set<String> visitados, Set<String> componente) {
-        visitados.add(actual);
-        componente.add(actual);
-        for (String vecino : ady.get(actual)) {
-            if (!visitados.contains(vecino)) {
-                agrupar(ady, vecino, visitados, componente);
-            }
-        }
-    }
-
     /** Un ciclo dirigido (empieza y termina en el mismo nodo), o vacio. */
-    public static Optional<List<String>> buscarCiclo(Grafo g) {
-        Map<String, Estado> estados = new HashMap<>();
-        List<String> camino = new ArrayList<>();
+    public static Optional<Lista<String>> buscarCiclo(Grafo g) {
+        Indice indice = new Indice(g);
+        int[] estado = new int[indice.tamano()];
+        Lista<String> camino = new Lista<>();
         for (Nodo n : g.nodos()) {
-            if (!estados.containsKey(n.id())) {
-                List<String> ciclo = explorar(g, n.id(), estados, camino);
+            if (estado[indice.de(n.id())] == SIN_VISITAR) {
+                Lista<String> ciclo = explorar(g, indice, n.id(), estado, camino);
                 if (ciclo != null) return Optional.of(ciclo);
             }
         }
         return Optional.empty();
     }
 
-    private static List<String> explorar(Grafo g, String actual,
-            Map<String, Estado> estados, List<String> camino) {
-        estados.put(actual, Estado.EN_PROCESO);
-        camino.add(actual);
+    private static Lista<String> explorar(Grafo g, Indice indice, String actual,
+            int[] estado, Lista<String> camino) {
+        estado[indice.de(actual)] = EN_PROCESO;
+        camino.agregar(actual);
         for (Arista a : g.vecinos(actual)) {
-            Estado estado = estados.get(a.destino());
-            if (estado == Estado.EN_PROCESO) {   // volvimos a un nodo del camino actual
-                List<String> ciclo = new ArrayList<>(
-                        camino.subList(camino.indexOf(a.destino()), camino.size()));
-                ciclo.add(a.destino());
+            int v = indice.de(a.destino());
+            if (estado[v] == EN_PROCESO) {   // volvimos a un nodo del camino actual
+                Lista<String> ciclo = new Lista<>();
+                int i = 0;
+                while (!camino.obtener(i).equals(a.destino())) i++;
+                for (; i < camino.tamano(); i++) ciclo.agregar(camino.obtener(i));
+                ciclo.agregar(a.destino());
                 return ciclo;
             }
-            if (estado == null) {
-                List<String> ciclo = explorar(g, a.destino(), estados, camino);
+            if (estado[v] == SIN_VISITAR) {
+                Lista<String> ciclo = explorar(g, indice, a.destino(), estado, camino);
                 if (ciclo != null) return ciclo;
             }
         }
-        camino.remove(camino.size() - 1);
-        estados.put(actual, Estado.TERMINADO);
+        camino.quitarUltimo();
+        estado[indice.de(actual)] = TERMINADO;
         return null;
     }
 }

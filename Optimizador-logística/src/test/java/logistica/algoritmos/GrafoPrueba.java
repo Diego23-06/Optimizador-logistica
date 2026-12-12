@@ -1,22 +1,32 @@
 package logistica.algoritmos;
 
-import java.util.*;
+import logistica.estructuras.*;
 import logistica.modelo.*;
 
 /** Grafo minimo para probar mientras no existe GrafoLista. */
 class GrafoPrueba implements Grafo {
-    private final Map<String, Nodo> nodos = new LinkedHashMap<>();
-    private final List<Arista> aristas = new ArrayList<>();
+    private final Lista<Nodo> nodos = new Lista<>();
+    private final Lista<Arista> todas = new Lista<>();
 
-    public void agregarNodo(Nodo n) { nodos.put(n.id(), n); }
-    public void agregarArista(Arista a) { aristas.add(a); }
-    public Nodo nodo(String id) { return nodos.get(id); }
-    public Collection<Nodo> nodos() { return nodos.values(); }
-    public List<Arista> aristas() {
-        return aristas.stream().filter(Arista::activa).toList();
+    public void agregarNodo(Nodo n) { nodos.agregar(n); }
+    public void agregarArista(Arista a) { todas.agregar(a); }
+    public Nodo nodo(String id) {
+        for (Nodo n : nodos) if (n.id().equals(id)) return n;
+        return null;
     }
-    public List<Arista> vecinos(String id) {
-        return aristas().stream().filter(a -> a.origen().equals(id)).toList();
+
+    public Lista<Nodo> nodos() { return nodos; }
+
+    public Lista<Arista> aristas() {
+        Lista<Arista> lista = new Lista<>();
+        for (Arista a : todas) if (a.activa()) lista.agregar(a);
+        return lista;
+    }
+
+    public Lista<Arista> vecinos(String id) {
+        Lista<Arista> lista = new Lista<>();
+        for (Arista a : aristas()) if (a.origen().equals(id)) lista.agregar(a);
+        return lista;
     }
 
     /** B -> C -> P -> B, B -> P cerrada, X -> Y aparte y Z aislado. */
@@ -24,7 +34,7 @@ class GrafoPrueba implements Grafo {
         GrafoPrueba g = new GrafoPrueba();
         g.agregarNodo(new Nodo("B", "Bodega", "bodega"));
         g.agregarNodo(new Nodo("C", "Centro", "centro"));
-        for (String id : List.of("P", "X", "Y", "Z")) {
+        for (String id : new String[] {"P", "X", "Y", "Z"}) {
             g.agregarNodo(new Nodo(id, id, "punto_entrega"));
         }
         g.arista("B", "C", true);

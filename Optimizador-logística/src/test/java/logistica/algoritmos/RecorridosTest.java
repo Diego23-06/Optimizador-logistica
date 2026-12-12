@@ -2,19 +2,20 @@ package logistica.algoritmos;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.*;
+import logistica.estructuras.Lista;
+import logistica.modelo.Nodo;
 import org.junit.jupiter.api.Test;
 
 class RecorridosTest {
     private final GrafoPrueba g = GrafoPrueba.ejemplo();
 
     @Test void bfsIgnoraAristasCerradas() {
-        assertEquals(List.of("B", "C", "P"), BFS.rutaMenosParadas(g, "B", "P").orElseThrow());
+        assertEquals(Lista.de("B", "C", "P"), BFS.rutaMenosParadas(g, "B", "P").orElseThrow());
     }
 
     @Test void bfsElijeMenosParadasAlAbrirAtajo() {
         g.arista("B", "P", true);
-        assertEquals(List.of("B", "P"), BFS.rutaMenosParadas(g, "B", "P").orElseThrow());
+        assertEquals(Lista.de("B", "P"), BFS.rutaMenosParadas(g, "B", "P").orElseThrow());
     }
 
     @Test void bfsSinRuta() {
@@ -27,21 +28,20 @@ class RecorridosTest {
     }
 
     @Test void conectividad() {
-        assertEquals(Set.of("B", "C", "P"), DFS.alcanzables(g, "B"));
-        assertEquals(Set.of("X", "Y", "Z"), DFS.inalcanzables(g, "B"));
-        assertEquals(Set.of("Z"), DFS.aislados(g));
-        assertEquals(3, DFS.componentes(g).size());
+        assertEquals(Lista.de("B", "C", "P"), DFS.alcanzables(g, "B"));
+        assertEquals(Lista.de("X", "Y", "Z"), DFS.inalcanzables(g, "B"));
+        assertEquals(Lista.de("Z"), DFS.aislados(g));
+        assertEquals(3, DFS.componentes(g).tamano());
     }
 
     @Test void detectaCiclo() {
-        assertEquals(List.of("B", "C", "P", "B"), DFS.buscarCiclo(g).orElseThrow());
+        assertEquals(Lista.de("B", "C", "P", "B"), DFS.buscarCiclo(g).orElseThrow());
     }
 
     @Test void sinCiclo() {
         GrafoPrueba lineal = new GrafoPrueba();
-        for (String id : List.of("A", "B")) {
-            lineal.agregarNodo(new logistica.modelo.Nodo(id, id, "centro"));
-        }
+        lineal.agregarNodo(new Nodo("A", "A", "centro"));
+        lineal.agregarNodo(new Nodo("B", "B", "centro"));
         lineal.arista("A", "B", true);
         assertTrue(DFS.buscarCiclo(lineal).isEmpty());
     }
