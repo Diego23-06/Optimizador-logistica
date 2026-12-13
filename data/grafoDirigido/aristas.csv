@@ -7,3 +7,5 @@ C,E,3,35,true
 E,D,4,20,true
 D,A,7,15,true
 C,B,1,10,false
+D,F,6,20,true
+F,E,2,20,true

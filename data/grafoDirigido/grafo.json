@@ -15,6 +15,8 @@
     { "origen": "C", "destino": "E", "costo_distancia": 3, "capacidad_max": 35, "activa": true },
     { "origen": "E", "destino": "D", "costo_distancia": 4, "capacidad_max": 20, "activa": true },
     { "origen": "D", "destino": "A", "costo_distancia": 7, "capacidad_max": 15, "activa": true },
-    { "origen": "C", "destino": "B", "costo_distancia": 1, "capacidad_max": 10, "activa": false }
+    { "origen": "C", "destino": "B", "costo_distancia": 1, "capacidad_max": 10, "activa": false },
+    { "origen": "D", "destino": "F", "costo_distancia": 6, "capacidad_max": 20, "activa": true },
+    { "origen": "F", "destino": "E", "costo_distancia": 2, "capacidad_max": 20, "activa": true }
   ]
 }
