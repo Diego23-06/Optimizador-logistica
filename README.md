@@ -1,2 +1,0 @@
-# Optimizador-logistica
-optimizador-logistica
