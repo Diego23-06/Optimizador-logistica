@@ -1,18 +1,18 @@
 package logistica.modelo;
 
-
 import logistica.estructuras.Lista;
 
 /** Grafo dirigido y ponderado con matriz de adyacencia. Espacio: O(|V|^2). */
 public class MatrizAdyacencia implements Grafo {
 
     private final Lista<Nodo> nodos = new Lista<>();
-    private Arista[][] matriz = new Arista[8][8];   // matriz[i][j] = arista i -> j, o null
+    private Arista[][] matriz = new Arista[8][8]; // matriz[i][j] = arista i -> j, o null
 
     /** Posición del nodo con ese id, o -1 si no existe. O(|V|). */
     private int indice(String id) {
         for (int i = 0; i < nodos.tamano(); i++) {
-            if (nodos.obtener(i).id().equals(id)) return i;
+            if (nodos.obtener(i).id().equals(id))
+                return i;
         }
         return -1;
     }
@@ -45,9 +45,9 @@ public class MatrizAdyacencia implements Grafo {
         int j = indice(a.destino());
         if (i == -1 || j == -1) {
             throw new IllegalArgumentException(
-                "Nodo inexistente: " + a.origen() + " -> " + a.destino());
+                    "Nodo inexistente: " + a.origen() + " -> " + a.destino());
         }
-        matriz[i][j] = a;     // si ya había una arista i -> j, se reemplaza
+        matriz[i][j] = a; // si ya había una arista i -> j, se reemplaza
     }
 
     @Override
@@ -62,31 +62,55 @@ public class MatrizAdyacencia implements Grafo {
     }
 
     @Override
-    public Lista<Arista> vecinos(String id) {   // O(|V|): recorre la fila completa
+    public Lista<Arista> vecinos(String id) { // O(|V|): recorre la fila completa
         int i = indice(id);
-        if (i == -1) throw new IllegalArgumentException("Nodo inexistente: " + id);
+        if (i == -1)
+            throw new IllegalArgumentException("Nodo inexistente: " + id);
         Lista<Arista> activas = new Lista<>();
         for (int j = 0; j < nodos.tamano(); j++) {
             Arista a = matriz[i][j];
-            if (a != null && a.activa()) activas.agregar(a);
+            if (a != null && a.activa())
+                activas.agregar(a);
         }
         return activas;
     }
 
     @Override
-    public Lista<Arista> aristas() {            // O(|V|^2): recorre toda la matriz
+    public Lista<Arista> aristas() { // O(|V|^2): recorre toda la matriz
         Lista<Arista> todas = new Lista<>();
         for (int i = 0; i < nodos.tamano(); i++) {
             for (int j = 0; j < nodos.tamano(); j++) {
                 Arista a = matriz[i][j];
-                if (a != null && a.activa()) todas.agregar(a);
+                if (a != null && a.activa())
+                    todas.agregar(a);
             }
         }
         return todas;
     }
 
-    /** Consulta de una arista por posiciones: O(1). Es lo que se mide en el benchmark. */
+    /**
+     * Consulta de una arista por posiciones: O(1). Es lo que se mide en el
+     * benchmark.
+     */
     public Arista arista(int i, int j) {
         return matriz[i][j];
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder("     ");
+        for (int j = 0; j < nodos.tamano(); j++) {
+            sb.append(String.format("%-6s", nodos.obtener(j).id()));
+        }
+        sb.append("\n");
+        for (int i = 0; i < nodos.tamano(); i++) {
+            sb.append(String.format("%-5s", nodos.obtener(i).id()));
+            for (int j = 0; j < nodos.tamano(); j++) {
+                Arista a = matriz[i][j];
+                sb.append(String.format("%-6s", a == null ? "-" : a.costo()));
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
     }
 }

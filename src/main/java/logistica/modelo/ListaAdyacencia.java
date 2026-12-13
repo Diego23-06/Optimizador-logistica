@@ -68,4 +68,20 @@ public class ListaAdyacencia implements Grafo {
         }
         return todas;
     }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < nodos.tamano(); i++) {
+            sb.append(nodos.obtener(i).id()).append(" -> ");
+            for (Arista a : adyacencia.obtener(i)) {
+                sb.append(a.destino()).append("(").append(a.costo()).append(")");
+                if (!a.activa())
+                    sb.append("[cerrada]");
+                sb.append(" ");
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
 }
