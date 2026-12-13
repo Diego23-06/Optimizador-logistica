@@ -10,12 +10,12 @@ class RecorridosTest {
     private final GrafoPrueba g = GrafoPrueba.ejemplo();
 
     @Test void bfsIgnoraAristasCerradas() {
-        assertEquals(Lista.de("B", "C", "P"), BFS.rutaMenosParadas(g, "B", "P").orElseThrow());
+        assertEquals(Lista.de(new String[] {"B", "C", "P"}), BFS.rutaMenosParadas(g, "B", "P").orElseThrow());
     }
 
     @Test void bfsElijeMenosParadasAlAbrirAtajo() {
         g.arista("B", "P", true);
-        assertEquals(Lista.de("B", "P"), BFS.rutaMenosParadas(g, "B", "P").orElseThrow());
+        assertEquals(Lista.de(new String[] {"B", "P"}), BFS.rutaMenosParadas(g, "B", "P").orElseThrow());
     }
 
     @Test void bfsSinRuta() {
@@ -28,14 +28,14 @@ class RecorridosTest {
     }
 
     @Test void conectividad() {
-        assertEquals(Lista.de("B", "C", "P"), DFS.alcanzables(g, "B"));
-        assertEquals(Lista.de("X", "Y", "Z"), DFS.inalcanzables(g, "B"));
-        assertEquals(Lista.de("Z"), DFS.aislados(g));
+        assertEquals(Lista.de(new String[] {"B", "C", "P"}), DFS.alcanzables(g, "B"));
+        assertEquals(Lista.de(new String[] {"X", "Y", "Z"}), DFS.inalcanzables(g, "B"));
+        assertEquals(Lista.de(new String[] {"Z"}), DFS.aislados(g));
         assertEquals(3, DFS.componentes(g).tamano());
     }
 
     @Test void detectaCiclo() {
-        assertEquals(Lista.de("B", "C", "P", "B"), DFS.buscarCiclo(g).orElseThrow());
+        assertEquals(Lista.de(new String[] {"B", "C", "P", "B"}), DFS.buscarCiclo(g).orElseThrow());
     }
 
     @Test void sinCiclo() {
