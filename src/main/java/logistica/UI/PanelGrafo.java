@@ -8,6 +8,8 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.RenderingHints;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 
 import javax.swing.JPanel;
 
@@ -28,19 +30,43 @@ public class PanelGrafo extends JPanel {
     private Lista<String> ruta = null;          // ruta resaltada (BFS)
     private Iterable<Arista> troncal = null;    // aristas resaltadas (MST)
 
-    // posiciones calculadas en cada repintado
     private String[] ids;
-    private double[] xs, ys;
+    private double[] fx, fy;    // posición como fracción del panel (0..1): sobrevive a redimensionar
+    private double[] xs, ys;    // posición en píxeles, calculada en cada repintado
+    private int arrastrado = -1;
 
     public PanelGrafo() {
         setBackground(Color.WHITE);
         setPreferredSize(new Dimension(500, 350));
+
+        MouseAdapter raton = new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                arrastrado = nodoEn(e.getX(), e.getY());
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                if (arrastrado < 0 || getWidth() == 0 || getHeight() == 0) return;
+                fx[arrastrado] = limitar(e.getX() / (double) getWidth());
+                fy[arrastrado] = limitar(e.getY() / (double) getHeight());
+                repaint();
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                arrastrado = -1;
+            }
+        };
+        addMouseListener(raton);
+        addMouseMotionListener(raton);
     }
 
     // ---------- API pública ----------
 
     public void setGrafo(Grafo g) {
         this.grafo = g;
+        inicializarPosiciones();
         limpiarResaltado();
     }
 
@@ -60,6 +86,49 @@ public class PanelGrafo extends JPanel {
         this.ruta = null;
         this.troncal = null;
         repaint();
+    }
+
+    // ---------- Posiciones ----------
+
+    /** Distribución inicial en círculo (como fracciones del tamaño del panel). */
+    private void inicializarPosiciones() {
+        if (grafo == null) {
+            ids = null;
+            return;
+        }
+        int n = grafo.nodos().tamano();
+        ids = new String[n];
+        fx = new double[n];
+        fy = new double[n];
+        xs = new double[n];
+        ys = new double[n];
+        int i = 0;
+        for (Nodo nd : grafo.nodos()) {
+            double ang = 2 * Math.PI * i / n - Math.PI / 2;
+            ids[i] = nd.id();
+            fx[i] = 0.5 + 0.36 * Math.cos(ang);
+            fy[i] = 0.5 + 0.36 * Math.sin(ang);
+            i++;
+        }
+    }
+
+    private int nodoEn(int x, int y) {
+        if (ids == null) return -1;
+        for (int i = 0; i < ids.length; i++) {
+            if (Math.hypot(x - xs[i], y - ys[i]) <= RADIO) return i;
+        }
+        return -1;
+    }
+
+    private static double limitar(double v) {
+        return Math.max(0.03, Math.min(0.97, v));
+    }
+
+    private int indice(String id) {
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i].equals(id)) return i;
+        }
+        return -1;
     }
 
     // ---------- Dibujo ----------
@@ -83,57 +152,77 @@ public class PanelGrafo extends JPanel {
             mensaje(g, "Red demasiado grande para dibujarla (" + n + " nodos)");
             return;
         }
+        if (ids == null || ids.length != n) {
+            inicializarPosiciones();
+        }
 
-        calcularPosiciones(n);
+        for (int i = 0; i < n; i++) {
+            xs[i] = fx[i] * getWidth();
+            ys[i] = fy[i] * getHeight();
+        }
+
         for (Arista a : grafo.aristas()) {
-            dibujarArista(g, a);
+            if (a.origen().equals(a.destino())) {
+                dibujarLazo(g, a);
+                continue;
+            }
+            Arista inv = inversa(a);
+            if (inv != null && inv.costo() == a.costo()) {
+                // Conexión no dirigida (ida y vuelta con el mismo costo): se dibuja una sola vez
+                if (indice(a.origen()) < indice(a.destino())) {
+                    dibujarNoDirigida(g, a);
+                }
+            } else {
+                dibujarDirigida(g, a);
+            }
         }
         for (int i = 0; i < n; i++) {
             dibujarNodo(g, i);
         }
     }
 
-    /** Distribuye los nodos en círculo. */
-    private void calcularPosiciones(int n) {
-        double cx = getWidth() / 2.0, cy = getHeight() / 2.0;
-        double radio = Math.max(20, Math.min(getWidth(), getHeight()) / 2.0 - 55);
-        ids = new String[n];
-        xs = new double[n];
-        ys = new double[n];
-        int i = 0;
-        for (Nodo nd : grafo.nodos()) {
-            double ang = 2 * Math.PI * i / n - Math.PI / 2;
-            ids[i] = nd.id();
-            xs[i] = cx + radio * Math.cos(ang);
-            ys[i] = cy + radio * Math.sin(ang);
-            i++;
+    /** Arista en sentido contrario (destino -> origen), o null si no existe. */
+    private Arista inversa(Arista a) {
+        for (Arista b : grafo.aristas()) {
+            if (b.origen().equals(a.destino()) && b.destino().equals(a.origen())) return b;
         }
+        return null;
     }
 
-    private int indice(String id) {
-        for (int i = 0; i < ids.length; i++) {
-            if (ids[i].equals(id)) return i;
-        }
-        return -1;
+    private void estilo(Graphics2D g, boolean resaltada) {
+        g.setColor(resaltada ? COLOR_RESALTE : COLOR_ARISTA);
+        g.setStroke(new BasicStroke(resaltada ? 3f : 1.5f));
     }
 
-    private void dibujarArista(Graphics2D g, Arista a) {
+    private void dibujarNoDirigida(Graphics2D g, Arista a) {
+        int i = indice(a.origen()), j = indice(a.destino());
+        if (i < 0 || j < 0) return;
+
+        boolean resaltada = enRuta(a.origen(), a.destino()) || enRuta(a.destino(), a.origen())
+                || enTroncal(a);
+        estilo(g, resaltada);
+
+        double dx = xs[j] - xs[i], dy = ys[j] - ys[i];
+        double len = Math.hypot(dx, dy);
+        if (len == 0) return;
+        double ux = dx / len, uy = dy / len;
+        g.drawLine((int) (xs[i] + ux * RADIO), (int) (ys[i] + uy * RADIO),
+                (int) (xs[j] - ux * RADIO), (int) (ys[j] - uy * RADIO));
+        etiqueta(g, (xs[i] + xs[j]) / 2, (ys[i] + ys[j]) / 2, fmt(a.costo()));
+    }
+
+    private void dibujarDirigida(Graphics2D g, Arista a) {
         int i = indice(a.origen()), j = indice(a.destino());
         if (i < 0 || j < 0) return;
 
         boolean resaltada = enRuta(a.origen(), a.destino()) || enTroncal(a);
-        g.setColor(resaltada ? COLOR_RESALTE : COLOR_ARISTA);
-        g.setStroke(new BasicStroke(resaltada ? 3f : 1.5f));
-
-        if (i == j) {
-            lazo(g, i, a);
-            return;
-        }
+        estilo(g, resaltada);
 
         double dx = xs[j] - xs[i], dy = ys[j] - ys[i];
         double len = Math.hypot(dx, dy);
+        if (len == 0) return;
         double ux = dx / len, uy = dy / len;
-        // desplazamiento lateral: separa la ida de la vuelta cuando hay dos aristas opuestas
+        // desplazamiento lateral: separa la ida de la vuelta cuando los costos difieren
         double px = -uy * 7, py = ux * 7;
 
         double x1 = xs[i] + px + ux * RADIO, y1 = ys[i] + py + uy * RADIO;
@@ -144,8 +233,14 @@ public class PanelGrafo extends JPanel {
         etiqueta(g, (x1 + x2) / 2 + px * 1.2, (y1 + y2) / 2 + py * 1.2, fmt(a.costo()));
     }
 
-    /** Lazo: circulito junto al nodo, hacia afuera del círculo de nodos. */
-    private void lazo(Graphics2D g, int i, Arista a) {
+    /** Lazo: circulito junto al nodo, hacia afuera del centro del panel. */
+    private void dibujarLazo(Graphics2D g, Arista a) {
+        int i = indice(a.origen());
+        if (i < 0) return;
+
+        boolean resaltada = enRuta(a.origen(), a.destino()) || enTroncal(a);
+        estilo(g, resaltada);
+
         double dx = xs[i] - getWidth() / 2.0, dy = ys[i] - getHeight() / 2.0;
         double len = Math.hypot(dx, dy);
         if (len == 0) { dx = 0; dy = -1; len = 1; }
