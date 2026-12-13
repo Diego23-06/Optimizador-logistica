@@ -5,8 +5,8 @@ import logistica.estructuras.Lista;
 public interface Grafo {
     void agregarNodo(Nodo n);
     void agregarArista(Arista a);
-    Nodo nodo(String id);              // null si no existe
+    Nodo nodo(String id);
     Lista<Nodo> nodos();
-    Lista<Arista> vecinos(String id);  // salidas activas
-    Lista<Arista> aristas();           // todas las activas
+    Lista<Arista> vecinos(String id);
+    Lista<Arista> aristas();
 }
