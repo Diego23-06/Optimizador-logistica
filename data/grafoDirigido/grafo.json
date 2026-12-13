@@ -1,0 +1,20 @@
+{
+  "nodos": [
+    { "id": "A", "nombre": "Nodo_A", "tipo": "nodo" },
+    { "id": "B", "nombre": "Nodo_B", "tipo": "nodo" },
+    { "id": "C", "nombre": "Nodo_C", "tipo": "nodo" },
+    { "id": "D", "nombre": "Nodo_D", "tipo": "nodo" },
+    { "id": "E", "nombre": "Nodo_E", "tipo": "nodo" },
+    { "id": "F", "nombre": "Nodo_F", "tipo": "nodo" }
+  ],
+  "aristas": [
+    { "origen": "A", "destino": "B", "costo_distancia": 4, "capacidad_max": 50, "activa": true },
+    { "origen": "A", "destino": "C", "costo_distancia": 2, "capacidad_max": 40, "activa": true },
+    { "origen": "B", "destino": "C", "costo_distancia": 5, "capacidad_max": 30, "activa": true },
+    { "origen": "B", "destino": "D", "costo_distancia": 10, "capacidad_max": 25, "activa": true },
+    { "origen": "C", "destino": "E", "costo_distancia": 3, "capacidad_max": 35, "activa": true },
+    { "origen": "E", "destino": "D", "costo_distancia": 4, "capacidad_max": 20, "activa": true },
+    { "origen": "D", "destino": "A", "costo_distancia": 7, "capacidad_max": 15, "activa": true },
+    { "origen": "C", "destino": "B", "costo_distancia": 1, "capacidad_max": 10, "activa": false }
+  ]
+}

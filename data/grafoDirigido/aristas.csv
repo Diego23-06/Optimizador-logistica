@@ -1,0 +1,9 @@
+origen,destino,costo_distancia,capacidad_max,activa
+A,B,4,50,true
+A,C,2,40,true
+B,C,5,30,true
+B,D,10,25,true
+C,E,3,35,true
+E,D,4,20,true
+D,A,7,15,true
+C,B,1,10,false

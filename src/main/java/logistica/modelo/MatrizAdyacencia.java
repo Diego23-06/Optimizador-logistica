@@ -98,16 +98,17 @@ public class MatrizAdyacencia implements Grafo {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder("     ");
+        StringBuilder sb = new StringBuilder("--- MATRIZ DE ADYACENCIA (costos) ---\n");
+        sb.append(String.format("%-6s", ""));
         for (int j = 0; j < nodos.tamano(); j++) {
-            sb.append(String.format("%-6s", nodos.obtener(j).id()));
+            sb.append(String.format("%-7s", nodos.obtener(j).id()));
         }
         sb.append("\n");
         for (int i = 0; i < nodos.tamano(); i++) {
-            sb.append(String.format("%-5s", nodos.obtener(i).id()));
+            sb.append(String.format("%-6s", nodos.obtener(i).id()));
             for (int j = 0; j < nodos.tamano(); j++) {
                 Arista a = matriz[i][j];
-                sb.append(String.format("%-6s", a == null ? "-" : a.costo()));
+                sb.append(String.format("%-7s", a == null ? "-" : String.valueOf(a.costo())));
             }
             sb.append("\n");
         }

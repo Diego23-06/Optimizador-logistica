@@ -2,7 +2,9 @@ package logistica.modelo;
 
 import logistica.estructuras.Lista;
 
-/** Grafo dirigido y ponderado con lista de adyacencia. Espacio: O(|V| + |E|). */
+/**
+ * Grafo dirigido y ponderado con lista de adyacencia. Espacio: O(|V| + |E|).
+ */
 public class ListaAdyacencia implements Grafo {
 
     private final Lista<Nodo> nodos = new Lista<>();
@@ -12,7 +14,8 @@ public class ListaAdyacencia implements Grafo {
     /** Posición del nodo con ese id, o -1 si no existe. O(|V|). */
     private int indice(String id) {
         for (int i = 0; i < nodos.tamano(); i++) {
-            if (nodos.obtener(i).id().equals(id)) return i;
+            if (nodos.obtener(i).id().equals(id))
+                return i;
         }
         return -1;
     }
@@ -31,9 +34,9 @@ public class ListaAdyacencia implements Grafo {
         int i = indice(a.origen());
         if (i == -1 || indice(a.destino()) == -1) {
             throw new IllegalArgumentException(
-                "Nodo inexistente: " + a.origen() + " -> " + a.destino());
+                    "Nodo inexistente: " + a.origen() + " -> " + a.destino());
         }
-        adyacencia.obtener(i).agregar(a);       // dirigida: solo en el origen
+        adyacencia.obtener(i).agregar(a); // dirigida: solo en el origen
     }
 
     @Override
@@ -48,22 +51,25 @@ public class ListaAdyacencia implements Grafo {
     }
 
     @Override
-    public Lista<Arista> vecinos(String id) {   // O(grado del nodo)
+    public Lista<Arista> vecinos(String id) { // O(grado del nodo)
         int i = indice(id);
-        if (i == -1) throw new IllegalArgumentException("Nodo inexistente: " + id);
+        if (i == -1)
+            throw new IllegalArgumentException("Nodo inexistente: " + id);
         Lista<Arista> activas = new Lista<>();
         for (Arista a : adyacencia.obtener(i)) {
-            if (a.activa()) activas.agregar(a);
+            if (a.activa())
+                activas.agregar(a);
         }
         return activas;
     }
 
     @Override
-    public Lista<Arista> aristas() {            // O(|V| + |E|)
+    public Lista<Arista> aristas() { // O(|V| + |E|)
         Lista<Arista> todas = new Lista<>();
         for (Lista<Arista> salientes : adyacencia) {
             for (Arista a : salientes) {
-                if (a.activa()) todas.agregar(a);
+                if (a.activa())
+                    todas.agregar(a);
             }
         }
         return todas;
@@ -71,16 +77,15 @@ public class ListaAdyacencia implements Grafo {
 
     @Override
     public String toString() {
-        StringBuilder sb = new StringBuilder();
+        StringBuilder sb = new StringBuilder("--- LISTA DE ADYACENCIA ---\n");
         for (int i = 0; i < nodos.tamano(); i++) {
             sb.append(nodos.obtener(i).id()).append(" -> ");
             for (Arista a : adyacencia.obtener(i)) {
-                sb.append(a.destino()).append("(").append(a.costo()).append(")");
                 if (!a.activa())
-                    sb.append("[cerrada]");
-                sb.append(" ");
+                    continue;
+                sb.append(a.destino()).append("(").append(a.costo()).append(") -> ");
             }
-            sb.append("\n");
+            sb.append("null\n");
         }
         return sb.toString();
     }

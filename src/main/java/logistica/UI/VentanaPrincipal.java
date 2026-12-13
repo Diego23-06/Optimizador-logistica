@@ -28,6 +28,7 @@ import logistica.estructuras.Lista;
 import logistica.modelo.Arista;
 import logistica.modelo.Grafo;
 import logistica.modelo.ListaAdyacencia;
+import logistica.modelo.MatrizAdyacencia;
 import logistica.modelo.Nodo;
 
 public class VentanaPrincipal extends JFrame {
@@ -43,6 +44,9 @@ public class VentanaPrincipal extends JFrame {
     private final JButton btnBFS = new JButton("Ruta con menos paradas (BFS)");
     private final JButton btnDFS = new JButton("Conectividad y ciclos (DFS)");
     private final JButton btnMST = new JButton("Red troncal (Kruskal)");
+    private Grafo grafoMatriz = null;
+    private final JButton btnLista = new JButton("Ver lista de adyacencia");
+    private final JButton btnMatriz = new JButton("Ver matriz de adyacencia");
 
     public VentanaPrincipal() {
         super("Optimizador de Red Logística");
@@ -91,7 +95,10 @@ public class VentanaPrincipal extends JFrame {
         btnBFS.addActionListener(e -> rutaMenosParadas());
         btnDFS.addActionListener(e -> analisisDFS());
         btnMST.addActionListener(e -> redTroncal());
-
+        btnLista.addActionListener(e -> salida.setText(grafo.toString()));
+        btnMatriz.addActionListener(e -> salida.setText(grafoMatriz.toString()));
+        p.add(btnLista);
+        p.add(btnMatriz);
         p.add(btnResumen);
         p.add(btnBFS);
         p.add(btnDFS);
@@ -104,33 +111,56 @@ public class VentanaPrincipal extends JFrame {
         btnBFS.setEnabled(si);
         btnDFS.setEnabled(si);
         btnMST.setEnabled(si);
+        btnLista.setEnabled(si);
+        btnMatriz.setEnabled(si);
     }
 
     // ---------- Acciones ----------
 
     private void cargarRed() {
-        File archivo1 = elegirArchivo("Seleccione nodos.csv (o un archivo .json)",
+        File archivo1 = elegirArchivo("1/2 - Seleccione el archivo de NODOS (nodos.csv) o un .json",
                 new FileNameExtensionFilter("CSV o JSON", "csv", "json"));
         if (archivo1 == null)
             return;
 
         String[] rutas;
+        String descripcion;
         if (archivo1.getName().toLowerCase().endsWith(".json")) {
             rutas = new String[] { archivo1.getPath() };
+            descripcion = archivo1.getName();
         } else {
-            File archivo2 = elegirArchivo("Seleccione aristas.csv",
+            if (archivo1.getName().toLowerCase().contains("arista")) {
+                int r = JOptionPane.showConfirmDialog(this,
+                        "El archivo \"" + archivo1.getName() + "\" parece de aristas, no de nodos.\n"
+                                + "¿Desea continuar de todos modos?",
+                        "Posible archivo equivocado",
+                        JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
+                if (r != JOptionPane.YES_OPTION)
+                    return;
+            }
+
+            File archivo2 = elegirArchivo("2/2 - Nodos: " + archivo1.getName()
+                    + " | Seleccione ahora el de ARISTAS (aristas.csv)",
                     new FileNameExtensionFilter("CSV", "csv"));
             if (archivo2 == null)
                 return;
+            if (archivo2.equals(archivo1)) {
+                aviso("Eligió el mismo archivo para nodos y aristas.");
+                return;
+            }
             rutas = new String[] { archivo1.getPath(), archivo2.getPath() };
+            descripcion = archivo1.getName() + " + " + archivo2.getName();
         }
 
         Grafo nuevo = new ListaAdyacencia();
+        Grafo nuevaMatriz = new MatrizAdyacencia();
         try {
             CargarGrafo.cargar(nuevo, rutas);
-            grafo = nuevo; // solo se reemplaza si la carga fue exitosa
-            estado.setText("Red cargada: " + nuevo.nodos().tamano() + " nodos, "
-                    + nuevo.aristas().tamano() + " aristas activas");
+            CargarGrafo.cargar(nuevaMatriz, rutas);
+            grafo = nuevo;
+            grafoMatriz = nuevaMatriz;
+            estado.setText("Red cargada (" + descripcion + "): " + nuevo.nodos().tamano()
+                    + " nodos, " + nuevo.aristas().tamano() + " aristas activas");
             habilitarAnalisis(true);
             salida.setText("");
         } catch (IOException | IllegalArgumentException ex) {
