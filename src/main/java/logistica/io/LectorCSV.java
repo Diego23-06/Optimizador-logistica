@@ -1,4 +1,4 @@
-package logistica.io;
+package logistica.IO;
 
 import java.io.BufferedReader;
 import java.io.IOException;
