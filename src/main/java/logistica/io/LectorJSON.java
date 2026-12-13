@@ -37,9 +37,6 @@ public class LectorJSON {
             String nombre = texto(o, "nombre", "nodo #" + i);
             String tipo = texto(o, "tipo", "nodo #" + i).toLowerCase();
 
-            if (!tipo.equals("bodega") && !tipo.equals("centro") && !tipo.equals("punto_entrega")) {
-                throw new IllegalArgumentException("nodo #" + i + ": tipo inválido '" + tipo + "'");
-            }
             if (grafo.nodo(id) != null) {
                 throw new IllegalArgumentException("nodo #" + i + ": nodo duplicado '" + id + "'");
             }
