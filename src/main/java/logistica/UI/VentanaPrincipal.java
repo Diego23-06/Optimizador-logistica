@@ -16,6 +16,7 @@ import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.filechooser.FileNameExtensionFilter;
@@ -34,19 +35,20 @@ import logistica.modelo.Nodo;
 public class VentanaPrincipal extends JFrame {
 
     private Grafo grafo = null;
+    private Grafo grafoMatriz = null;
 
     private final JLabel estado = new JLabel("Sin red cargada");
     private final JTextField campoOrigen = new JTextField(10);
     private final JTextField campoDestino = new JTextField(10);
     private final JTextArea salida = new JTextArea();
+    private final PanelGrafo panelGrafo = new PanelGrafo();
 
+    private final JButton btnLista = new JButton("Ver lista de adyacencia");
+    private final JButton btnMatriz = new JButton("Ver matriz de adyacencia");
     private final JButton btnResumen = new JButton("Ver resumen");
     private final JButton btnBFS = new JButton("Ruta con menos paradas (BFS)");
     private final JButton btnDFS = new JButton("Conectividad y ciclos (DFS)");
     private final JButton btnMST = new JButton("Red troncal (Kruskal)");
-    private Grafo grafoMatriz = null;
-    private final JButton btnLista = new JButton("Ver lista de adyacencia");
-    private final JButton btnMatriz = new JButton("Ver matriz de adyacencia");
 
     public VentanaPrincipal() {
         super("Optimizador de Red Logística");
@@ -61,12 +63,15 @@ public class VentanaPrincipal extends JFrame {
         lateral.add(panelLateral(), BorderLayout.NORTH);
         add(lateral, BorderLayout.WEST);
 
+        // Centro: gráfico arriba, resultados en texto abajo
         salida.setEditable(false);
         salida.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
-        add(new JScrollPane(salida), BorderLayout.CENTER);
+        JSplitPane centro = new JSplitPane(JSplitPane.VERTICAL_SPLIT, panelGrafo, new JScrollPane(salida));
+        centro.setResizeWeight(0.65);
+        add(centro, BorderLayout.CENTER);
 
         habilitarAnalisis(false);
-        setSize(950, 600);
+        setSize(1000, 720);
         setLocationRelativeTo(null);
     }
 
@@ -91,12 +96,19 @@ public class VentanaPrincipal extends JFrame {
         p.add(new JLabel("ID de destino (solo BFS):"));
         p.add(campoDestino);
 
+        btnLista.addActionListener(e -> {
+            panelGrafo.limpiarResaltado();
+            salida.setText(grafo.toString());
+        });
+        btnMatriz.addActionListener(e -> {
+            panelGrafo.limpiarResaltado();
+            salida.setText(grafoMatriz.toString());
+        });
         btnResumen.addActionListener(e -> mostrarResumen());
         btnBFS.addActionListener(e -> rutaMenosParadas());
         btnDFS.addActionListener(e -> analisisDFS());
         btnMST.addActionListener(e -> redTroncal());
-        btnLista.addActionListener(e -> salida.setText(grafo.toString()));
-        btnMatriz.addActionListener(e -> salida.setText(grafoMatriz.toString()));
+
         p.add(btnLista);
         p.add(btnMatriz);
         p.add(btnResumen);
@@ -107,12 +119,12 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void habilitarAnalisis(boolean si) {
+        btnLista.setEnabled(si);
+        btnMatriz.setEnabled(si);
         btnResumen.setEnabled(si);
         btnBFS.setEnabled(si);
         btnDFS.setEnabled(si);
         btnMST.setEnabled(si);
-        btnLista.setEnabled(si);
-        btnMatriz.setEnabled(si);
     }
 
     // ---------- Acciones ----------
@@ -159,6 +171,7 @@ public class VentanaPrincipal extends JFrame {
             CargarGrafo.cargar(nuevaMatriz, rutas);
             grafo = nuevo;
             grafoMatriz = nuevaMatriz;
+            panelGrafo.setGrafo(nuevo);
             estado.setText("Red cargada (" + descripcion + "): " + nuevo.nodos().tamano()
                     + " nodos, " + nuevo.aristas().tamano() + " aristas activas");
             habilitarAnalisis(true);
@@ -177,6 +190,7 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void mostrarResumen() {
+        panelGrafo.limpiarResaltado();
         StringBuilder sb = new StringBuilder("--- NODOS REGISTRADOS ---\n");
         for (Nodo n : grafo.nodos()) {
             sb.append(String.format("ID: %s | Nombre: %s | Tipo: %s%n", n.id(), n.nombre(), n.tipo()));
@@ -200,9 +214,11 @@ public class VentanaPrincipal extends JFrame {
         Optional<Lista<String>> ruta = BFS.rutaMenosParadas(grafo, origen, destino);
         if (ruta.isEmpty()) {
             salida.setText("No existe ruta entre " + origen + " y " + destino + ".");
+            panelGrafo.limpiarResaltado();
         } else {
             salida.setText("Ruta con menos paradas (" + (ruta.get().tamano() - 1) + " tramos):\n"
                     + unir(ruta.get(), " -> "));
+            panelGrafo.resaltarRuta(ruta.get());
         }
     }
 
@@ -212,6 +228,7 @@ public class VentanaPrincipal extends JFrame {
             aviso("El nodo origen no existe.");
             return;
         }
+        panelGrafo.limpiarResaltado();
 
         StringBuilder sb = new StringBuilder();
         sb.append("Alcanzables desde ").append(origen).append(": ")
@@ -254,6 +271,7 @@ public class VentanaPrincipal extends JFrame {
             sb.append("ESTADO: Árbol de expansión mínima completo.");
         }
         salida.setText(sb.toString());
+        panelGrafo.resaltarTroncal(res.aristas());
     }
 
     // ---------- Utilidades ----------
