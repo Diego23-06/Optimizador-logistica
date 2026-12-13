@@ -34,6 +34,31 @@ public final class BFS {
         return rutas;
     }
 
+    /** Camino de regreso y pesos de cada nodo alcanzado por BFS. */
+    public static Lista<FilaRegreso> tablaRegreso(Grafo g, String origen) {
+        Indice indice = new Indice(g);
+        int o = indice.de(origen);
+        boolean[] visitado = new boolean[indice.tamano()];
+        Arista[] llegada = new Arista[indice.tamano()];
+        Lista<Integer> orden = new Lista<>();
+        Cola<Integer> cola = new Cola<>();
+        visitado[o] = true;
+        cola.encolar(o);
+        while (!cola.estaVacia()) {
+            int actual = cola.desencolar();
+            orden.agregar(actual);
+            for (Arista a : g.vecinos(indice.id(actual))) {
+                int v = indice.de(a.destino());
+                if (!visitado[v]) {
+                    visitado[v] = true;
+                    llegada[v] = a;
+                    cola.encolar(v);
+                }
+            }
+        }
+        return FilaRegreso.construir(indice, orden, llegada);
+    }
+
     private static final int SIN_VISITAR = -2;
     private static final int ES_ORIGEN = -1;
 

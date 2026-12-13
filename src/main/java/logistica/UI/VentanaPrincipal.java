@@ -24,6 +24,7 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import logistica.IO.CargarGrafo;
 import logistica.algoritmos.BFS;
 import logistica.algoritmos.DFS;
+import logistica.algoritmos.FilaRegreso;
 import logistica.algoritmos.Kruskal;
 import logistica.estructuras.Lista;
 import logistica.modelo.Arista;
@@ -220,6 +221,7 @@ public class VentanaPrincipal extends JFrame {
                     + unir(ruta.get(), " -> "));
             panelGrafo.resaltarRuta(ruta.get());
         }
+        salida.append(tabla("BFS", BFS.tablaRegreso(grafo, origen)));
     }
 
     private void analisisDFS() {
@@ -252,6 +254,7 @@ public class VentanaPrincipal extends JFrame {
         } else {
             sb.append("No se detectaron ciclos dirigidos.");
         }
+        sb.append("\n").append(tabla("DFS", DFS.tablaRegreso(grafo, origen)));
         salida.setText(sb.toString());
     }
 
@@ -275,6 +278,17 @@ public class VentanaPrincipal extends JFrame {
     }
 
     // ---------- Utilidades ----------
+
+    private static String tabla(String algoritmo, Lista<FilaRegreso> filas) {
+        StringBuilder sb = new StringBuilder("\n\n--- TABLA DE REGRESIÓN (" + algoritmo + ") ---\n");
+        sb.append(String.format("%-8s %-9s %10s %10s   %s%n",
+                "Nodo", "Viene de", "Peso", "Total", "Camino de regreso"));
+        for (FilaRegreso f : filas) {
+            sb.append(String.format("%-8s %-9s %10.2f %10.2f   %s%n",
+                    f.nodo(), f.vieneDe(), f.pesoTramo(), f.pesoTotal(), f.camino()));
+        }
+        return sb.toString();
+    }
 
     private void aviso(String mensaje) {
         JOptionPane.showMessageDialog(this, mensaje, "Aviso", JOptionPane.WARNING_MESSAGE);

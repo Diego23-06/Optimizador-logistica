@@ -45,4 +45,17 @@ class RecorridosTest {
         lineal.arista("A", "B", true);
         assertTrue(DFS.buscarCiclo(lineal).isEmpty());
     }
+
+    @Test void tablaRegresoSumaLosPesos() {
+        Lista<Lista<FilaRegreso>> tablas = new Lista<>();
+        tablas.agregar(BFS.tablaRegreso(g, "B"));
+        tablas.agregar(DFS.tablaRegreso(g, "B"));
+        for (Lista<FilaRegreso> filas : tablas) {
+            assertEquals(3, filas.tamano());
+            FilaRegreso ultima = filas.obtener(2);
+            assertEquals("C", ultima.vieneDe());
+            assertEquals(2.0, ultima.pesoTotal());
+            assertEquals("P <-(1.0)- C <-(1.0)- B", ultima.camino());
+        }
+    }
 }

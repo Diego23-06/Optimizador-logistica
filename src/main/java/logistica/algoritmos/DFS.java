@@ -32,6 +32,29 @@ public final class DFS {
         return orden;
     }
 
+    /** Camino de regreso y pesos de cada nodo alcanzado por DFS. */
+    public static Lista<FilaRegreso> tablaRegreso(Grafo g, String origen) {
+        Indice indice = new Indice(g);
+        int o = indice.de(origen);
+        boolean[] visitado = new boolean[indice.tamano()];
+        Arista[] llegada = new Arista[indice.tamano()];
+        Lista<Integer> orden = new Lista<>();
+        Pila<Arista> pila = new Pila<>();   // aristas pendientes de recorrer
+        visitado[o] = true;
+        orden.agregar(o);
+        for (Arista a : g.vecinos(origen)) pila.apilar(a);
+        while (!pila.estaVacia()) {
+            Arista a = pila.desapilar();
+            int v = indice.de(a.destino());
+            if (visitado[v]) continue;
+            visitado[v] = true;
+            llegada[v] = a;
+            orden.agregar(v);
+            for (Arista siguiente : g.vecinos(a.destino())) pila.apilar(siguiente);
+        }
+        return FilaRegreso.construir(indice, orden, llegada);
+    }
+
     public static Lista<String> inalcanzables(Grafo g, String origen) {
         Indice indice = new Indice(g);
         boolean[] alcanzado = new boolean[indice.tamano()];
