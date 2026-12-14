@@ -4,105 +4,102 @@ import logistica.estructuras.Lista;
 import logistica.estructuras.UnionFind;
 import logistica.modelo.Arista;
 import logistica.modelo.Grafo;
-import logistica.modelo.Nodo;
 
-public class Kruskal {
+public final class Kruskal {
 
     private Kruskal() {}
 
     public record ResultadoMST(
+            String algoritmo,
             Lista<Arista> aristas,
             double costoTotal,
             boolean esBosque,
-            int nodosTroncal,
+            int nodosEvaluados,
             int componentes
-    ) {}
+    ) {
+        // Alias de compatibilidad por si VentanaPrincipal consulta nodosTroncal()
+        public int nodosTroncal() {
+            return nodosEvaluados;
+        }
+    }
 
+    /** Alias de compatibilidad para la llamada desde VentanaPrincipal. */
     public static ResultadoMST calcularRedTroncal(Grafo g) {
+        return calcularMST(g);
+    }
+
+    public static ResultadoMST calcularMST(Grafo g) {
         Indice indice = new Indice(g);
         int n = indice.tamano();
-        boolean[] esTroncal = new boolean[n];
-        int totalNodosTroncal = 0;
 
-        // 1. Filtrar solo bodegas y centros
-        for (Nodo nodo : g.nodos()) {
-            String tipo = nodo.tipo().trim().toLowerCase();
-            if (tipo.equals("bodega") || tipo.equals("centro")) {
-                esTroncal[indice.de(nodo.id())] = true;
-                totalNodosTroncal++;
-            }
+        if (n == 0) {
+            return new ResultadoMST("Kruskal", new Lista<>(), 0.0, false, 0, 0);
         }
 
-        if (totalNodosTroncal == 0) {
-            return new ResultadoMST(new Lista<>(), 0.0, false, 0, 0);
-        }
+        Lista<Arista> activas = g.aristas();
+        Arista[] candidatas = new Arista[activas.tamano()];
+        int m = 0;
 
-        // 2. Matriz de adyacencia no dirigida para quedarse con la arista de menor costo en ambos sentidos
-        Arista[][] mejorArista = new Arista[n][n];
-        for (Arista a : g.aristas()) {
-            if (!a.activa()) continue;
-
+        for (Arista a : activas) {
             int u = indice.de(a.origen());
             int v = indice.de(a.destino());
-
-            if (u == v || !esTroncal[u] || !esTroncal[v]) continue;
-
-            int min = Math.min(u, v);
-            int max = Math.max(u, v);
-
-            if (mejorArista[min][max] == null || a.costo() < mejorArista[min][max].costo()) {
-                mejorArista[min][max] = a;
+            if (u != -1 && v != -1 && u != v) {
+                candidatas[m++] = a;
             }
         }
 
-        // 3. Recolectar aristas únicas y ordenarlas de menor a mayor costo
-        Lista<Arista> candidatas = new Lista<>();
-        for (int i = 0; i < n; i++) {
-            for (int j = i + 1; j < n; j++) {
-                if (mejorArista[i][j] != null) {
-                    candidatas.agregar(mejorArista[i][j]);
+        if (m > 1) {
+            mergeSort(candidatas, 0, m - 1);
+        }
+
+        UnionFind uf = new UnionFind(n);
+        Lista<Arista> seleccionadas = new Lista<>();
+        double costoTotal = 0.0;
+
+        for (int i = 0; i < m; i++) {
+            Arista a = candidatas[i];
+            int u = indice.de(a.origen());
+            int v = indice.de(a.destino());
+            if (uf.unir(u, v)) {
+                seleccionadas.agregar(a);
+                costoTotal += a.costo();
+                if (seleccionadas.tamano() == n - 1) {
+                    break;
                 }
             }
         }
 
-        Arista[] ordenadas = new Arista[candidatas.tamano()];
-        for (int i = 0; i < candidatas.tamano(); i++) {
-            ordenadas[i] = candidatas.obtener(i);
-        }
-        ordenarPorCosto(ordenadas);
+        int componentes = uf.componentes();
+        boolean esBosque = componentes > 1;
 
-        // 4. Aplicar Kruskal con Union-Find
-        UnionFind uf = new UnionFind(n);
-        Lista<Arista> mst = new Lista<>();
-        double costoTotal = 0.0;
-
-        for (Arista a : ordenadas) {
-            int u = indice.de(a.origen());
-            int v = indice.de(a.destino());
-            if (uf.union(u, v)) {
-                mst.agregar(a);
-                costoTotal += a.costo();
-            }
-        }
-
-        // Si aristas seleccionadas < nodosTroncal - 1, no todos están conectados (es un bosque)
-        boolean esBosque = mst.tamano() < (totalNodosTroncal - 1);
-        int componentes = totalNodosTroncal - mst.tamano();
-
-        return new ResultadoMST(mst, costoTotal, esBosque, totalNodosTroncal, componentes);
+        return new ResultadoMST("Kruskal", seleccionadas, costoTotal, esBosque, n, componentes);
     }
 
-    // Ordenamiento por inserción propio (sin librerías externas)
-    private static void ordenarPorCosto(Arista[] arr) {
-        for (int i = 1; i < arr.length; i++) {
-            Arista clave = arr[i];
-            int j = i - 1;
-            while (j >= 0 && arr[j].costo() > clave.costo()) {
-                arr[j + 1] = arr[j];
-                j--;
-            }
-            arr[j + 1] = clave;
-        }
+    private static void mergeSort(Arista[] arr, int izq, int der) {
+        if (izq >= der) return;
+        int mid = izq + (der - izq) / 2;
+        mergeSort(arr, izq, mid);
+        mergeSort(arr, mid + 1, der);
+        mezclar(arr, izq, mid, der);
     }
-    
+
+    private static void mezclar(Arista[] arr, int izq, int mid, int der) {
+        int n1 = mid - izq + 1;
+        int n2 = der - mid;
+        Arista[] L = new Arista[n1];
+        Arista[] R = new Arista[n2];
+        System.arraycopy(arr, izq, L, 0, n1);
+        System.arraycopy(arr, mid + 1, R, 0, n2);
+
+        int i = 0, j = 0, k = izq;
+        while (i < n1 && j < n2) {
+            if (L[i].costo() <= R[j].costo()) {
+                arr[k++] = L[i++];
+            } else {
+                arr[k++] = R[j++];
+            }
+        }
+        while (i < n1) arr[k++] = L[i++];
+        while (j < n2) arr[k++] = R[j++];
+    }
 }
