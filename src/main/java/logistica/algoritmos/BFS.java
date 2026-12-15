@@ -5,11 +5,9 @@ import logistica.estructuras.*;
 import logistica.modelo.Arista;
 import logistica.modelo.Grafo;
 
-/** Busqueda en anchura: rutas con menos paradas (ignora costos). O((V + E) log V). */
 public final class BFS {
     private BFS() {}
 
-    /** Secuencia de ids desde origen hasta destino, o vacio si no hay ruta. */
     public static Optional<Lista<String>> rutaMenosParadas(Grafo g, String origen, String destino) {
         Indice indice = new Indice(g);
         int o = indice.de(origen);
@@ -20,7 +18,6 @@ public final class BFS {
         return Optional.of(reconstruir(indice, previo, d));
     }
 
-    /** Ruta con menos paradas a cada punto de entrega alcanzable. */
     public static Lista<Lista<String>> rutasAPuntosDeEntrega(Grafo g, String origen) {
         Indice indice = new Indice(g);
         int[] previo = new int[indice.tamano()];
@@ -34,7 +31,6 @@ public final class BFS {
         return rutas;
     }
 
-    /** Camino de regreso y pesos de cada nodo alcanzado por BFS. */
     public static Lista<FilaRegreso> tablaRegreso(Grafo g, String origen) {
         Indice indice = new Indice(g);
         int o = indice.de(origen);
@@ -62,7 +58,7 @@ public final class BFS {
     private static final int SIN_VISITAR = -2;
     private static final int ES_ORIGEN = -1;
 
-    /** Llena previo[] y devuelve los ids en el orden en que se alcanzaron. */
+
     private static Lista<String> recorrer(Grafo g, Indice indice, int origen, int[] previo) {
         for (int i = 0; i < previo.length; i++) previo[i] = SIN_VISITAR;
         Lista<String> orden = new Lista<>();
@@ -83,7 +79,7 @@ public final class BFS {
         return orden;
     }
 
-    /** Se recorre hacia atras con una pila para obtener el orden correcto. */
+
     private static Lista<String> reconstruir(Indice indice, int[] previo, int destino) {
         Pila<String> pila = new Pila<>();
         for (int i = destino; i != ES_ORIGEN; i = previo[i]) {

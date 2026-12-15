@@ -3,7 +3,6 @@ package logistica.estructuras;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-/** Lista dinamica sobre un arreglo que duplica su tamano cuando se llena. */
 public class Lista<T> implements Iterable<T> {
     private Object[] datos = new Object[8];
     private int tamano;
@@ -15,7 +14,7 @@ public class Lista<T> implements Iterable<T> {
         return lista;
     }
 
-    public void agregar(T elemento) { // O(1) amortizado
+    public void agregar(T elemento) {
         if (tamano == datos.length) {
             Object[] nuevo = new Object[datos.length * 2];
             for (int i = 0; i < tamano; i++)
@@ -26,13 +25,13 @@ public class Lista<T> implements Iterable<T> {
     }
 
     @SuppressWarnings("unchecked")
-    public T obtener(int i) { // O(1)
+    public T obtener(int i) {
         if (i < 0 || i >= tamano)
             throw new IndexOutOfBoundsException("Indice: " + i);
         return (T) datos[i];
     }
 
-    public T quitarUltimo() { // O(1)
+    public T quitarUltimo() {
         T ultimo = obtener(tamano - 1);
         datos[--tamano] = null;
         return ultimo;

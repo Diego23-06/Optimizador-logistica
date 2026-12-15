@@ -2,33 +2,52 @@ package logistica.modelo;
 
 import logistica.estructuras.Lista;
 
-/** Grafo dirigido y ponderado con matriz de adyacencia. Espacio: O(|V|^2). */
+
 public class MatrizAdyacencia implements Grafo {
 
     private final Lista<Nodo> nodos = new Lista<>();
-    private Arista[][] matriz = new Arista[8][8]; // matriz[i][j] = arista i -> j, o null
+    private Arista[][] matriz = new Arista[8][8];
+    private int[] orden = new int[16];
 
-    /** Posición del nodo con ese id, o -1 si no existe. O(|V|). */
-    private int indice(String id) {
-        for (int i = 0; i < nodos.tamano(); i++) {
-            if (nodos.obtener(i).id().equals(id))
-                return i;
+    private int limiteInferior(String id) {
+        int izq = 0, der = nodos.tamano();
+        while (izq < der) {
+            int medio = (izq + der) / 2;
+            if (nodos.obtener(orden[medio]).id().compareTo(id) < 0)
+                izq = medio + 1;
+            else
+                der = medio;
         }
+        return izq;
+    }
+
+    private int indice(String id) {
+        int p = limiteInferior(id);
+        if (p < nodos.tamano() && nodos.obtener(orden[p]).id().equals(id))
+            return orden[p];
         return -1;
     }
 
     @Override
     public void agregarNodo(Nodo n) {
-        if (indice(n.id()) != -1) {
+        int p = limiteInferior(n.id());
+        if (p < nodos.tamano() && nodos.obtener(orden[p]).id().equals(n.id())) {
             throw new IllegalArgumentException("Nodo duplicado: " + n.id());
         }
         if (nodos.tamano() == matriz.length) {
             crecer();
         }
+        if (nodos.tamano() == orden.length) {
+            int[] nuevo = new int[orden.length * 2];
+            System.arraycopy(orden, 0, nuevo, 0, nodos.tamano());
+            orden = nuevo;
+        }
+        for (int k = nodos.tamano(); k > p; k--)
+            orden[k] = orden[k - 1];
+        orden[p] = nodos.tamano();
         nodos.agregar(n);
     }
 
-    /** Duplica el tamaño de la matriz y copia lo existente. */
     private void crecer() {
         Arista[][] nueva = new Arista[matriz.length * 2][matriz.length * 2];
         for (int i = 0; i < nodos.tamano(); i++) {
@@ -47,7 +66,7 @@ public class MatrizAdyacencia implements Grafo {
             throw new IllegalArgumentException(
                     "Nodo inexistente: " + a.origen() + " -> " + a.destino());
         }
-        matriz[i][j] = a; // si ya había una arista i -> j, se reemplaza
+        matriz[i][j] = a;
     }
 
     @Override
@@ -62,7 +81,7 @@ public class MatrizAdyacencia implements Grafo {
     }
 
     @Override
-    public Lista<Arista> vecinos(String id) { // O(|V|): recorre la fila completa
+    public Lista<Arista> vecinos(String id) {
         int i = indice(id);
         if (i == -1)
             throw new IllegalArgumentException("Nodo inexistente: " + id);
@@ -76,7 +95,7 @@ public class MatrizAdyacencia implements Grafo {
     }
 
     @Override
-    public Lista<Arista> aristas() { // O(|V|^2): recorre toda la matriz
+    public Lista<Arista> aristas() {
         Lista<Arista> todas = new Lista<>();
         for (int i = 0; i < nodos.tamano(); i++) {
             for (int j = 0; j < nodos.tamano(); j++) {
@@ -88,10 +107,6 @@ public class MatrizAdyacencia implements Grafo {
         return todas;
     }
 
-    /**
-     * Consulta de una arista por posiciones: O(1). Es lo que se mide en el
-     * benchmark.
-     */
     public Arista arista(int i, int j) {
         return matriz[i][j];
     }
@@ -108,7 +123,8 @@ public class MatrizAdyacencia implements Grafo {
             sb.append(String.format("%-6s", nodos.obtener(i).id()));
             for (int j = 0; j < nodos.tamano(); j++) {
                 Arista a = matriz[i][j];
-                sb.append(String.format("%-7s", a == null ? "-" : String.valueOf(a.costo())));
+                sb.append(String.format("%-7s",
+                        (a == null || !a.activa()) ? "-" : String.valueOf(a.costo())));
             }
             sb.append("\n");
         }

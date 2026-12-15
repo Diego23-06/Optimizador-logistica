@@ -2,7 +2,6 @@ package logistica.estructuras;
 
 import java.util.NoSuchElementException;
 
-/** Pila LIFO enlazada. Apilar y desapilar en O(1). */
 public class Pila<T> {
     private static class Celda<T> {
         final T dato;

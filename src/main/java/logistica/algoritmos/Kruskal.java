@@ -17,13 +17,11 @@ public final class Kruskal {
             int nodosEvaluados,
             int componentes
     ) {
-        // Alias de compatibilidad por si VentanaPrincipal consulta nodosTroncal()
         public int nodosTroncal() {
             return nodosEvaluados;
         }
     }
 
-    /** Alias de compatibilidad para la llamada desde VentanaPrincipal. */
     public static ResultadoMST calcularRedTroncal(Grafo g) {
         return calcularMST(g);
     }

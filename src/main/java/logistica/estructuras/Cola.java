@@ -2,7 +2,7 @@ package logistica.estructuras;
 
 import java.util.NoSuchElementException;
 
-/** Cola FIFO enlazada. Encolar y desencolar en O(1). */
+
 public class Cola<T> {
     private static class Celda<T> {
         final T dato;

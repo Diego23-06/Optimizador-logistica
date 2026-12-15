@@ -27,12 +27,12 @@ public class PanelGrafo extends JPanel {
     private static final Color COLOR_RESALTE = new Color(220, 50, 50);
 
     private Grafo grafo = null;
-    private Lista<String> ruta = null;          // ruta resaltada (BFS)
-    private Iterable<Arista> troncal = null;    // aristas resaltadas (MST)
+    private Lista<String> ruta = null;
+    private Iterable<Arista> troncal = null;
 
     private String[] ids;
-    private double[] fx, fy;    // posición como fracción del panel (0..1): sobrevive a redimensionar
-    private double[] xs, ys;    // posición en píxeles, calculada en cada repintado
+    private double[] fx, fy;
+    private double[] xs, ys;
     private int arrastrado = -1;
 
     public PanelGrafo() {
@@ -90,7 +90,6 @@ public class PanelGrafo extends JPanel {
 
     // ---------- Posiciones ----------
 
-    /** Distribución inicial en círculo (como fracciones del tamaño del panel). */
     private void inicializarPosiciones() {
         if (grafo == null) {
             ids = null;
@@ -168,7 +167,7 @@ public class PanelGrafo extends JPanel {
             }
             Arista inv = inversa(a);
             if (inv != null && inv.costo() == a.costo()) {
-                // Conexión no dirigida (ida y vuelta con el mismo costo): se dibuja una sola vez
+                // Conexión no dirigida: se dibuja una sola vez
                 if (indice(a.origen()) < indice(a.destino())) {
                     dibujarNoDirigida(g, a);
                 }
@@ -181,7 +180,6 @@ public class PanelGrafo extends JPanel {
         }
     }
 
-    /** Arista en sentido contrario (destino -> origen), o null si no existe. */
     private Arista inversa(Arista a) {
         for (Arista b : grafo.aristas()) {
             if (b.origen().equals(a.destino()) && b.destino().equals(a.origen())) return b;
@@ -222,7 +220,6 @@ public class PanelGrafo extends JPanel {
         double len = Math.hypot(dx, dy);
         if (len == 0) return;
         double ux = dx / len, uy = dy / len;
-        // desplazamiento lateral: separa la ida de la vuelta cuando los costos difieren
         double px = -uy * 7, py = ux * 7;
 
         double x1 = xs[i] + px + ux * RADIO, y1 = ys[i] + py + uy * RADIO;
@@ -233,7 +230,6 @@ public class PanelGrafo extends JPanel {
         etiqueta(g, (x1 + x2) / 2 + px * 1.2, (y1 + y2) / 2 + py * 1.2, fmt(a.costo()));
     }
 
-    /** Lazo: circulito junto al nodo, hacia afuera del centro del panel. */
     private void dibujarLazo(Graphics2D g, Arista a) {
         int i = indice(a.origen());
         if (i < 0) return;
@@ -295,7 +291,6 @@ public class PanelGrafo extends JPanel {
         return false;
     }
 
-    /** El MST se calcula sin dirección, así que se compara en ambos sentidos. */
     private boolean enTroncal(Arista a) {
         if (troncal == null) return false;
         for (Arista t : troncal) {

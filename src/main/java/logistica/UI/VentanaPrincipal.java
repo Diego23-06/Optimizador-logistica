@@ -32,6 +32,7 @@ import logistica.modelo.Grafo;
 import logistica.modelo.ListaAdyacencia;
 import logistica.modelo.MatrizAdyacencia;
 import logistica.modelo.Nodo;
+import logistica.algoritmos.Prim;
 
 public class VentanaPrincipal extends JFrame {
 
@@ -49,7 +50,8 @@ public class VentanaPrincipal extends JFrame {
     private final JButton btnResumen = new JButton("Ver resumen");
     private final JButton btnBFS = new JButton("Ruta con menos paradas (BFS)");
     private final JButton btnDFS = new JButton("Conectividad y ciclos (DFS)");
-    private final JButton btnMST = new JButton("Red troncal (Kruskal)");
+    private final JButton btnKruskal = new JButton("Red troncal (Kruskal)");
+    private final JButton btnPrim = new JButton("Red troncal (Prim)");
 
     public VentanaPrincipal() {
         super("Optimizador de Red Logística");
@@ -108,14 +110,16 @@ public class VentanaPrincipal extends JFrame {
         btnResumen.addActionListener(e -> mostrarResumen());
         btnBFS.addActionListener(e -> rutaMenosParadas());
         btnDFS.addActionListener(e -> analisisDFS());
-        btnMST.addActionListener(e -> redTroncal());
+        btnKruskal.addActionListener(e -> redTroncal());
+        btnPrim.addActionListener(e -> redTroncalPrim());
 
         p.add(btnLista);
         p.add(btnMatriz);
         p.add(btnResumen);
         p.add(btnBFS);
         p.add(btnDFS);
-        p.add(btnMST);
+        p.add(btnKruskal);
+        p.add(btnPrim);
         return p;
     }
 
@@ -125,7 +129,8 @@ public class VentanaPrincipal extends JFrame {
         btnResumen.setEnabled(si);
         btnBFS.setEnabled(si);
         btnDFS.setEnabled(si);
-        btnMST.setEnabled(si);
+        btnKruskal.setEnabled(si);
+        btnPrim.setEnabled(si);
     }
 
     // ---------- Acciones ----------
@@ -217,7 +222,7 @@ public class VentanaPrincipal extends JFrame {
             salida.setText("No existe ruta entre " + origen + " y " + destino + ".");
             panelGrafo.limpiarResaltado();
         } else {
-            salida.setText("Ruta con menos paradas (" + (ruta.get().tamano() - 1) + " tramos):\n"
+            salida.setText("Ruta con menos paradas (" + (ruta.get().tamano() - 1) + " paradas):\n"
                     + unir(ruta.get(), " -> "));
             panelGrafo.resaltarRuta(ruta.get());
         }
@@ -259,9 +264,17 @@ public class VentanaPrincipal extends JFrame {
     }
 
     private void redTroncal() {
-        Kruskal.ResultadoMST res = Kruskal.calcularRedTroncal(grafo);
-        StringBuilder sb = new StringBuilder("--- RED TRONCAL ÓPTIMA (KRUSKAL - MST) ---\n");
-        sb.append("Bodegas y centros evaluados: ").append(res.nodosTroncal()).append("\n");
+        mostrarMST(Kruskal.calcularRedTroncal(grafo));
+    }
+
+    private void redTroncalPrim() {
+        mostrarMST(Prim.calcularMST(grafo));
+    }
+
+    private void mostrarMST(Kruskal.ResultadoMST res) {
+        StringBuilder sb = new StringBuilder("--- RED TRONCAL ÓPTIMA ("
+                + res.algoritmo().toUpperCase() + " - MST) ---\n");
+        sb.append("Nodos evaluados: ").append(res.nodosEvaluados()).append("\n");
         for (Arista a : res.aristas()) {
             sb.append(String.format("Tramo: %s <---> %s | Costo: %.2f | Capacidad: %.2f%n",
                     a.origen(), a.destino(), a.costo(), a.capacidad()));

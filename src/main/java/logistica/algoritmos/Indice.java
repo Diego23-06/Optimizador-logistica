@@ -3,10 +3,7 @@ package logistica.algoritmos;
 import logistica.modelo.Grafo;
 import logistica.modelo.Nodo;
 
-/**
- * Numera los nodos de 0 a V-1: ids en un arreglo ordenado (merge sort)
- * y busqueda binaria, O(log V). Asi se usan arreglos para marcar nodos.
- */
+
 final class Indice {
     private final String[] ids;
 
@@ -21,7 +18,6 @@ final class Indice {
 
     String id(int i) { return ids[i]; }
 
-    /** Posicion del id; lanza excepcion si el nodo no existe. */
     int de(String id) {
         int izq = 0, der = ids.length - 1;
         while (izq <= der) {
@@ -34,7 +30,6 @@ final class Indice {
         throw new IllegalArgumentException("No existe el nodo: " + id);
     }
 
-    /** Merge sort del tramo [desde, hasta). */
     private void ordenar(String[] aux, int desde, int hasta) {
         if (hasta - desde < 2) return;
         int medio = (desde + hasta) / 2;

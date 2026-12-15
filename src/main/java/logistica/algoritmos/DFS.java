@@ -12,7 +12,6 @@ public final class DFS {
 
     private static final int SIN_VISITAR = 0, EN_PROCESO = 1, TERMINADO = 2;
 
-    /** Nodos a los que se puede llegar desde el origen, en orden de visita. */
     public static Lista<String> alcanzables(Grafo g, String origen) {
         Indice indice = new Indice(g);
         boolean[] visitado = new boolean[indice.tamano()];
@@ -32,14 +31,13 @@ public final class DFS {
         return orden;
     }
 
-    /** Camino de regreso y pesos de cada nodo alcanzado por DFS. */
     public static Lista<FilaRegreso> tablaRegreso(Grafo g, String origen) {
         Indice indice = new Indice(g);
         int o = indice.de(origen);
         boolean[] visitado = new boolean[indice.tamano()];
         Arista[] llegada = new Arista[indice.tamano()];
         Lista<Integer> orden = new Lista<>();
-        Pila<Arista> pila = new Pila<>();   // aristas pendientes de recorrer
+        Pila<Arista> pila = new Pila<>();
         visitado[o] = true;
         orden.agregar(o);
         for (Arista a : g.vecinos(origen)) pila.apilar(a);
@@ -62,7 +60,6 @@ public final class DFS {
         return sinMarca(g, indice, alcanzado);
     }
 
-    /** Nodos sin ninguna arista activa, ni de entrada ni de salida. */
     public static Lista<String> aislados(Grafo g) {
         Indice indice = new Indice(g);
         boolean[] conArista = new boolean[indice.tamano()];
@@ -81,7 +78,6 @@ public final class DFS {
         return resto;
     }
 
-    /** Componentes conexas ignorando la direccion de las aristas. */
     public static Lista<Lista<String>> componentes(Grafo g) {
         Indice indice = new Indice(g);
         Lista<Lista<Integer>> noDirigido = new Lista<>();
@@ -113,7 +109,6 @@ public final class DFS {
         return componentes;
     }
 
-    /** Un ciclo dirigido (empieza y termina en el mismo nodo), o vacio. */
     public static Optional<Lista<String>> buscarCiclo(Grafo g) {
         Indice indice = new Indice(g);
         int[] estado = new int[indice.tamano()];
@@ -128,12 +123,12 @@ public final class DFS {
     }
 
     private static Lista<String> explorar(Grafo g, Indice indice, String actual,
-            int[] estado, Lista<String> camino) {
+        int[] estado, Lista<String> camino) {
         estado[indice.de(actual)] = EN_PROCESO;
         camino.agregar(actual);
         for (Arista a : g.vecinos(actual)) {
             int v = indice.de(a.destino());
-            if (estado[v] == EN_PROCESO) {   // volvimos a un nodo del camino actual
+            if (estado[v] == EN_PROCESO) {  
                 Lista<String> ciclo = new Lista<>();
                 int i = 0;
                 while (!camino.obtener(i).equals(a.destino())) i++;
