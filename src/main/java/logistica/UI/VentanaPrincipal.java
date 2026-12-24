@@ -227,6 +227,8 @@ public class VentanaPrincipal extends JFrame {
             panelGrafo.resaltarRuta(ruta.get());
         }
         salida.append(tabla("BFS", BFS.tablaRegreso(grafo, origen)));
+        salida.append("\n");
+        salida.append(BFS.matrizRecorrido(grafo, origen));
     }
 
     private void analisisDFS() {
@@ -260,6 +262,7 @@ public class VentanaPrincipal extends JFrame {
             sb.append("No se detectaron ciclos dirigidos.");
         }
         sb.append("\n").append(tabla("DFS", DFS.tablaRegreso(grafo, origen)));
+        sb.append("\n").append(DFS.matrizRecorrido(grafo, origen));
         salida.setText(sb.toString());
     }
 

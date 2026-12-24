@@ -33,10 +33,23 @@ public final class DFS {
 
     public static Lista<FilaRegreso> tablaRegreso(Grafo g, String origen) {
         Indice indice = new Indice(g);
+        Lista<Integer> orden = new Lista<>();
+        Arista[] llegada = arbol(g, indice, origen, orden);
+        return FilaRegreso.construir(indice, orden, llegada);
+    }
+
+    /** Matriz de 0 y 1 con las aristas que uso DFS para llegar a cada nodo. */
+    public static String matrizRecorrido(Grafo g, String origen) {
+        Indice indice = new Indice(g);
+        Arista[] llegada = arbol(g, indice, origen, new Lista<>());
+        return FilaRegreso.matrizBinaria("DFS", indice, llegada);
+    }
+
+    /** llegada[v] = arista por la que DFS alcanzo v (null en el origen y en no alcanzados). */
+    private static Arista[] arbol(Grafo g, Indice indice, String origen, Lista<Integer> orden) {
         int o = indice.de(origen);
         boolean[] visitado = new boolean[indice.tamano()];
         Arista[] llegada = new Arista[indice.tamano()];
-        Lista<Integer> orden = new Lista<>();
         Pila<Arista> pila = new Pila<>();
         visitado[o] = true;
         orden.agregar(o);
@@ -50,7 +63,7 @@ public final class DFS {
             orden.agregar(v);
             for (Arista siguiente : g.vecinos(a.destino())) pila.apilar(siguiente);
         }
-        return FilaRegreso.construir(indice, orden, llegada);
+        return llegada;
     }
 
     public static Lista<String> inalcanzables(Grafo g, String origen) {

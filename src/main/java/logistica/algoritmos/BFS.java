@@ -33,10 +33,22 @@ public final class BFS {
 
     public static Lista<FilaRegreso> tablaRegreso(Grafo g, String origen) {
         Indice indice = new Indice(g);
-        int o = indice.de(origen);
+        Lista<Integer> orden = new Lista<>();
+        Arista[] llegada = arbol(g, indice, indice.de(origen), orden);
+        return FilaRegreso.construir(indice, orden, llegada);
+    }
+
+    /** Matriz de 0 y 1 con las aristas que uso BFS para llegar a cada nodo. */
+    public static String matrizRecorrido(Grafo g, String origen) {
+        Indice indice = new Indice(g);
+        Arista[] llegada = arbol(g, indice, indice.de(origen), new Lista<>());
+        return FilaRegreso.matrizBinaria("BFS", indice, llegada);
+    }
+
+    /** llegada[v] = arista por la que BFS alcanzo v (null en el origen y en no alcanzados). */
+    private static Arista[] arbol(Grafo g, Indice indice, int o, Lista<Integer> orden) {
         boolean[] visitado = new boolean[indice.tamano()];
         Arista[] llegada = new Arista[indice.tamano()];
-        Lista<Integer> orden = new Lista<>();
         Cola<Integer> cola = new Cola<>();
         visitado[o] = true;
         cola.encolar(o);
@@ -52,7 +64,7 @@ public final class BFS {
                 }
             }
         }
-        return FilaRegreso.construir(indice, orden, llegada);
+        return llegada;
     }
 
     private static final int SIN_VISITAR = -2;

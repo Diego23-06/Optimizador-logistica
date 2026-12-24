@@ -58,4 +58,14 @@ class RecorridosTest {
             assertEquals("P <-(1.0)- C <-(1.0)- B", ultima.camino());
         }
     }
+
+    @Test void matrizDelRecorridoMarcaSoloLasAristasDelArbol() {
+        // Ejemplo: B->C, C->P (B->P esta cerrada y P->B no entra al arbol)
+        for (String m : new String[] {BFS.matrizRecorrido(g, "B"), DFS.matrizRecorrido(g, "B")}) {
+            String[] filas = m.split("\n");
+            assertEquals("B     0      1      0      0      0      0      ", filas[3]);
+            assertEquals("C     0      0      1      0      0      0      ", filas[4]);
+            assertEquals("P     0      0      0      0      0      0      ", filas[5]);
+        }
+    }
 }
