@@ -24,6 +24,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import logistica.IO.CargarGrafo;
 import logistica.algoritmos.BFS;
 import logistica.algoritmos.DFS;
+import logistica.algoritmos.Dijkstra;
+import logistica.algoritmos.ResultadoRuta;
 import logistica.algoritmos.FilaRegreso;
 import logistica.algoritmos.Kruskal;
 import logistica.estructuras.Lista;
@@ -49,6 +51,7 @@ public class VentanaPrincipal extends JFrame {
     private final JButton btnMatriz = new JButton("Ver matriz de adyacencia");
     private final JButton btnResumen = new JButton("Ver resumen");
     private final JButton btnBFS = new JButton("Ruta con menos paradas (BFS)");
+    private final JButton btnDijkstra = new JButton("Ruta más corta (Dijkstra)");
     private final JButton btnDFS = new JButton("Conectividad y ciclos (DFS)");
     private final JButton btnKruskal = new JButton("Red troncal (Kruskal)");
     private final JButton btnPrim = new JButton("Red troncal (Prim)");
@@ -96,7 +99,7 @@ public class VentanaPrincipal extends JFrame {
 
         p.add(new JLabel("ID de origen:"));
         p.add(campoOrigen);
-        p.add(new JLabel("ID de destino (solo BFS):"));
+        p.add(new JLabel("ID de destino (BFS y Dijkstra):"));
         p.add(campoDestino);
 
         btnLista.addActionListener(e -> {
@@ -109,6 +112,7 @@ public class VentanaPrincipal extends JFrame {
         });
         btnResumen.addActionListener(e -> mostrarResumen());
         btnBFS.addActionListener(e -> rutaMenosParadas());
+        btnDijkstra.addActionListener(e -> rutaMasCorta());
         btnDFS.addActionListener(e -> analisisDFS());
         btnKruskal.addActionListener(e -> redTroncal());
         btnPrim.addActionListener(e -> redTroncalPrim());
@@ -117,6 +121,7 @@ public class VentanaPrincipal extends JFrame {
         p.add(btnMatriz);
         p.add(btnResumen);
         p.add(btnBFS);
+        p.add(btnDijkstra);
         p.add(btnDFS);
         p.add(btnKruskal);
         p.add(btnPrim);
@@ -128,6 +133,7 @@ public class VentanaPrincipal extends JFrame {
         btnMatriz.setEnabled(si);
         btnResumen.setEnabled(si);
         btnBFS.setEnabled(si);
+        btnDijkstra.setEnabled(si);
         btnDFS.setEnabled(si);
         btnKruskal.setEnabled(si);
         btnPrim.setEnabled(si);
@@ -229,6 +235,31 @@ public class VentanaPrincipal extends JFrame {
         salida.append(tabla("BFS", BFS.tablaRegreso(grafo, origen)));
         salida.append("\n");
         salida.append(BFS.matrizRecorrido(grafo, origen));
+    }
+
+    private void rutaMasCorta() {
+        String origen = campoOrigen.getText().trim();
+        String destino = campoDestino.getText().trim();
+        if (grafo.nodo(origen) == null || grafo.nodo(destino) == null) {
+            aviso("Uno o ambos nodos no existen en el grafo.");
+            return;
+        }
+        try {
+            Optional<ResultadoRuta> ruta = Dijkstra.rutaMasCorta(grafo, origen, destino);
+            if (ruta.isEmpty()) {
+                salida.setText("No existe ruta entre " + origen + " y " + destino + ".");
+                panelGrafo.limpiarResaltado();
+            } else {
+                salida.setText(String.format("Ruta de menor costo (costo total %.2f):%n%s",
+                        ruta.get().costo(), unir(ruta.get().camino(), " -> ")));
+                panelGrafo.resaltarRuta(ruta.get().camino());
+            }
+            salida.append(tabla("Dijkstra", Dijkstra.tablaRegreso(grafo, origen)));
+            salida.append("\n");
+            salida.append(Dijkstra.matrizRecorrido(grafo, origen));
+        } catch (IllegalArgumentException ex) {
+            aviso(ex.getMessage());
+        }
     }
 
     private void analisisDFS() {

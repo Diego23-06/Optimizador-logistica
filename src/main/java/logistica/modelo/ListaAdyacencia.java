@@ -86,6 +86,25 @@ public class ListaAdyacencia implements Grafo {
     }
 
     @Override
+    public boolean cambiarEstado(String origen, String destino, boolean activa) {
+        int i = indice(origen);
+        if (i == -1 || indice(destino) == -1) {
+            throw new IllegalArgumentException("Nodo inexistente: " + origen + " -> " + destino);
+        }
+        Lista<Arista> salientes = adyacencia.obtener(i);
+        boolean encontrada = false;
+        for (int k = 0; k < salientes.tamano(); k++) {
+            Arista a = salientes.obtener(k);
+            if (a.destino().equals(destino)) {
+                salientes.establecer(k,
+                        new Arista(a.origen(), a.destino(), a.costo(), a.capacidad(), activa));
+                encontrada = true;
+            }
+        }
+        return encontrada;
+    }
+
+    @Override
     public String toString() {
         StringBuilder sb = new StringBuilder("--- LISTA DE ADYACENCIA ---\n");
         for (int i = 0; i < nodos.tamano(); i++) {

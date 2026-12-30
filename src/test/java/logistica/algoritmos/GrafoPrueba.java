@@ -17,6 +17,21 @@ class GrafoPrueba implements Grafo {
 
     public Lista<Nodo> nodos() { return nodos; }
 
+    public boolean cambiarEstado(String origen, String destino, boolean activa) {
+        if (nodo(origen) == null || nodo(destino) == null) {
+            throw new IllegalArgumentException("Nodo inexistente: " + origen + " -> " + destino);
+        }
+        boolean encontrada = false;
+        for (int k = 0; k < todas.tamano(); k++) {
+            Arista a = todas.obtener(k);
+            if (a.origen().equals(origen) && a.destino().equals(destino)) {
+                todas.establecer(k, new Arista(a.origen(), a.destino(), a.costo(), a.capacidad(), activa));
+                encontrada = true;
+            }
+        }
+        return encontrada;
+    }
+
     public Lista<Arista> aristas() {
         Lista<Arista> lista = new Lista<>();
         for (Arista a : todas) if (a.activa()) lista.agregar(a);

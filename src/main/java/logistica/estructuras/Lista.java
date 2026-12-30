@@ -31,6 +31,13 @@ public class Lista<T> implements Iterable<T> {
         return (T) datos[i];
     }
 
+    /** Reemplaza el elemento de la posicion i. O(1). */
+    public void establecer(int i, T elemento) {
+        if (i < 0 || i >= tamano)
+            throw new IndexOutOfBoundsException("Indice: " + i);
+        datos[i] = elemento;
+    }
+
     public T quitarUltimo() {
         T ultimo = obtener(tamano - 1);
         datos[--tamano] = null;

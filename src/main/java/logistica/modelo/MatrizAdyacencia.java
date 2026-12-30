@@ -107,12 +107,49 @@ public class MatrizAdyacencia implements Grafo {
         return todas;
     }
 
+    @Override
+    public boolean cambiarEstado(String origen, String destino, boolean activa) {
+        int i = indice(origen);
+        int j = indice(destino);
+        if (i == -1 || j == -1) {
+            throw new IllegalArgumentException("Nodo inexistente: " + origen + " -> " + destino);
+        }
+        Arista a = matriz[i][j];
+        if (a == null) return false;
+        matriz[i][j] = new Arista(a.origen(), a.destino(), a.costo(), a.capacidad(), activa);
+        return true;
+    }
+
     public Arista arista(int i, int j) {
         return matriz[i][j];
     }
 
+    /** Matriz de 0 y 1: 1 si existe una arista activa de i a j, 0 si no. */
+    public String matrizBinaria() {
+        StringBuilder sb = new StringBuilder("--- MATRIZ DE ADYACENCIA (0 y 1) ---\n");
+        sb.append(String.format("%-6s", ""));
+        for (int j = 0; j < nodos.tamano(); j++) {
+            sb.append(String.format("%-7s", nodos.obtener(j).id()));
+        }
+        sb.append("\n");
+        for (int i = 0; i < nodos.tamano(); i++) {
+            sb.append(String.format("%-6s", nodos.obtener(i).id()));
+            for (int j = 0; j < nodos.tamano(); j++) {
+                Arista a = matriz[i][j];
+                sb.append(String.format("%-7s", (a != null && a.activa()) ? "1" : "0"));
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
+
     @Override
     public String toString() {
+        return matrizDeCostos() + "\n" + matrizBinaria();
+    }
+
+    /** Matriz con el costo de cada arista activa; "-" si no hay arista. */
+    public String matrizDeCostos() {
         StringBuilder sb = new StringBuilder("--- MATRIZ DE ADYACENCIA (costos) ---\n");
         sb.append(String.format("%-6s", ""));
         for (int j = 0; j < nodos.tamano(); j++) {
